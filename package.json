@@ -12,7 +12,7 @@
     "start": "npm run start --prefix server",
     "seed": "npm run seed --prefix server",
     "install:all": "npm install --prefix server && npm install --prefix client",
-    "test": "node --test server/analyticsStore.test.js server/analyticsIntegration.test.js"
+    "test": "node --test server/analyticsStore.test.js server/analyticsIntegration.test.js server/analyticsInsights.test.js"
   },
   "repository": {
     "type": "git",
