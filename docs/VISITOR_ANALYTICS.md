@@ -10,6 +10,15 @@ This feature adds an **Analytics** tab to the existing authenticated Admin CMS. 
 
 It **does not identify individual visitors**. It does not collect raw IP addresses, city/country, exact device fingerprints, names, emails, cookies, full referrer URLs or browser user-agent strings. Browser Do Not Track and Global Privacy Control opt-outs are respected. Blocking JavaScript or storage disables tracking.
 
+## Feature gates and environment isolation
+
+**Tracking is off by default**, even on a built preview. Both flags must be explicitly configured with the literal value `true` in the appropriate deployment environment:
+
+- `ANALYTICS_ENABLED=true` enables backend capture and admin reporting.
+- `VITE_ANALYTICS_ENABLED=true` enables the React page-view collector at build time.
+
+The current Vercel project has `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` targeted to production, preview and development. This **does not establish separate databases**. Do not turn these flags on for previews until an independently created test database is attached using preview-specific settings; do not copy production credentials into it. To activate in production, verify privacy disclosure, capacity, and abuse controls first.
+
 ## Architecture
 
 - React `VisitTracker` calls `POST /api/analytics/visit` on public route navigation.
