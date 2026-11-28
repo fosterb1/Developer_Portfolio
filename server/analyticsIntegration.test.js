@@ -50,10 +50,8 @@ test('recordEvent uses parameterized values, creates table and caps daily writes
 });
 
 test('recordEvent reports suppressed duplicates without a second write', async () => {
-  let index = 0;
-  const { recordEvent } = loadStoreWithFakeDb(async () => {
-    index += 1;
-    return { rows: [], rowsAffected: index === 7 ? 0 : 1 };
+  const { recordEvent } = loadStoreWithFakeDb(async (statement) => {
+    return { rows: [], rowsAffected: typeof statement === "object" && /INSERT INTO visitor_events/.test(statement.sql) ? 0 : 1 };
   });
   assert.equal(await recordEvent({
     sessionId: '12345678-1234-4234-a234-123456789abc',
