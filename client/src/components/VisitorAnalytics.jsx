@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { request } from '../services/api';
+import { formatCount as number, sharePercent as percent, isUnknownCategory as isUnknown, summarizeAnalytics, dailyTimeline, analyticsCsv } from './analyticsInsights';
 
-const number = (value) => Number(value || 0).toLocaleString();
-const percent = (count, total) => total > 0 ? Math.round(Number(count || 0) / total * 100) : 0;
-const isUnknown = (value) => !value || ['ZZ', 'Unknown', 'unknown', 'none', 'ZZ / Unknown'].includes(value);
 const countryLabel = (code) => {
   if (code === 'ZZ' || !code) return 'Unknown location';
   try {
@@ -45,16 +43,7 @@ function Breakdown({ title, subtitle, rows, total, format = (value) => value, em
   );
 }
 function Trend({ days, rows }) {
-  const timeline = useMemo(() => {
-    const counts = new Map((rows || []).map((r) => [r.day, Number(r.views || 0)]));
-    const now = new Date();
-    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    return Array.from({ length: days }, (_, i) => {
-      const date = new Date(today.getTime() - (days - 1 - i) * 86400000);
-      const day = date.toISOString().slice(0, 10);
-      return { day, views: counts.get(day) || 0 };
-    });
-  }, [days, rows]);
+  const timeline = useMemo(() => dailyTimeline(days, rows), [days, rows]);
   const width = 700, height = 200, padX = 16, padY = 20;
   const max = Math.max(1, ...timeline.map((d) => d.views));
   const pts = timeline.map((d, i) => {
@@ -105,11 +94,7 @@ function CampaignLinks() {
   );
 }
 function exportCSV(data) {
-  const sections = ['pages','countries','regions','sources','campaigns','browsers','devices'];
-  const rows = [['dimension', 'name', 'page_views']];
-  sections.forEach((section) => (data[section] || []).forEach((item) => rows.push([section, item.name, item.views])));
-  (data.byDay || []).forEach((item) => rows.push(['daily_utc', item.day, item.views]));
-  const quoted = rows.map((line) => line.map((item) => '"' + String(item ?? '').replace(/^[=+\-@\t\r]/, "'").replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const quoted = analyticsCsv(data);
   const blob = new Blob([quoted], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const element = document.createElement('a');
@@ -142,12 +127,7 @@ export default function VisitorAnalytics({ token }) {
     return () => { active = false; };
   }, [days, token, reload]);
 
-  const views = Number(data?.pageViews || 0);
-  const sessions = Number(data?.sessions || 0);
-  const unknownCountries = (data?.countries || []).filter((r) => isUnknown(r.name)).reduce((n, r) => n + Number(r.views || 0), 0);
-  const knownCountryPercent = views ? 100 - percent(unknownCountries, views) : 0;
-  const unknownBrowsers = (data?.browsers || []).filter((r) => isUnknown(r.name)).reduce((n, r) => n + Number(r.views || 0), 0);
-  const taggedViews = (data?.campaigns || []).filter((r) => !isUnknown(r.name)).reduce((n, r) => n + Number(r.views || 0), 0);
+  const { views, sessions, unknownCountries, taggedViews, knownCountryPercent, knownBrowserPercent, viewsPerSession } = summarizeAnalytics(data);
   const topPage = data?.pages?.[0];
 
   return (
@@ -167,7 +147,7 @@ export default function VisitorAnalytics({ token }) {
         <div className="cms-insights-tiles">
           <Tile label="Page views" value={number(views)} detail="Tracked public page loads" icon="fa-eye" />
           <Tile label="Estimated sessions" value={number(sessions)} detail="Browser-tab sessions, not people" icon="fa-users" />
-          <Tile label="Views / session" value={sessions ? (views / sessions).toFixed(2) : '—'} detail="Views divided by estimated sessions" icon="fa-layer-group" />
+          <Tile label="Views / session" value={viewsPerSession} detail="Views divided by estimated sessions" icon="fa-layer-group" />
           <Tile label="Tagged campaign views" value={number(taggedViews)} detail={percent(taggedViews, views) + '% of tracked page views'} icon="fa-bullhorn" />
         </div>
         <div className="cms-insights-grid">
@@ -175,7 +155,7 @@ export default function VisitorAnalytics({ token }) {
           <section className="cms-insights-panel">
             <div className="cms-insights-panel-head"><div><h3>Data coverage</h3><p>How complete is the recorded visit metadata?</p></div></div>
             <div className="cms-insights-quality"><div><span>Known country</span><strong>{knownCountryPercent}%</strong></div><div className="cms-insights-track"><span style={{ width: knownCountryPercent + '%' }}/></div></div>
-            <div className="cms-insights-quality"><div><span>Known browser family</span><strong>{views ? 100 - percent(unknownBrowsers, views) : 0}%</strong></div><div className="cms-insights-track"><span style={{ width: (views ? 100 - percent(unknownBrowsers, views) : 0) + '%' }}/></div></div>
+            <div className="cms-insights-quality"><div><span>Known browser family</span><strong>{knownBrowserPercent}%</strong></div><div className="cms-insights-track"><span style={{ width: (views ? 100 - percent(unknownBrowsers, views) : 0) + '%' }}/></div></div>
             {unknownCountries > 0 && <p className="cms-insights-warning">Location missing for {number(unknownCountries)} of {number(views)} views. “ZZ / Unknown” means the server did not have a usable country/region value; it does not mean visitors came from one country. Earlier visits cannot be backfilled.</p>}
             <p className="cms-insights-footnote">Location depends on hosting network headers. Browser and campaign fields only exist for visits recorded after their introduction.</p>
           </section>
