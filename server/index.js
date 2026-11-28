@@ -121,6 +121,9 @@ app.post("/api/analytics/visit", async (req, res) => {
 });
 
 app.get("/api/admin/analytics", requireAuth, async (req, res) => {
+  if (process.env.ANALYTICS_ENABLED !== "true") {
+    return res.status(503).json({ error: "Analytics is disabled until deployment configuration is verified." });
+  }
   try {
     const days = req.query.days === "7" ? 7 : 30;
     // Expire records during administrator access; avoids a paid scheduler.
