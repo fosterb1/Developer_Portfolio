@@ -10,7 +10,7 @@ const valid = {
 };
 
 test('accepts limited anonymous page-view fields', () => {
-  assert.deepEqual(validateEvent(valid), valid);
+  assert.deepEqual(validateEvent(valid), { ...valid, browser: 'unknown', campaign: 'none' });
   assert.ok(validateEvent({ ...valid, path: '/' }));
 });
 
