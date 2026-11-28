@@ -20,6 +20,7 @@ const {
 const { getProfile, updateProfile } = require("./profileStore");
 const { listSkills, createSkill, deleteSkill } = require("./skillStore");
 const { client, initSchema } = require("./db");
+const { extractRegion } = require("./analyticsValidation");
 const { validateEvent, recordEvent, getAnalytics, pruneOldEvents } = require("./analyticsStore");
 
 dotenv.config({ path: path.join(__dirname, ".env") });
@@ -112,7 +113,7 @@ app.post("/api/analytics/visit", async (req, res) => {
   const event = validateEvent(req.body);
   if (!event) return res.status(400).json({ error: "Invalid visit event" });
   try {
-    await recordEvent(event);
+    await recordEvent({ ...event, ...extractRegion(req.headers) });
     res.status(204).end();
   } catch (error) {
     console.error("Analytics recording failed:", error);
