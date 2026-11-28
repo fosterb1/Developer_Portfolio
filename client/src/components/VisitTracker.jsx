@@ -38,6 +38,8 @@ export default function VisitTracker() {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    // Explicit deployment opt-in; disabled for all previews by default.
+    if (import.meta.env.VITE_ANALYTICS_ENABLED !== 'true') return;
     if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
     if (pathname !== '/' && !/^\/project\/[0-9]{1,12}$/.test(pathname)) return;
     const sessionId = currentSessionId();
