@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateEvent } = require('./analyticsValidation');
+const { validateEvent, extractRegion } = require('./analyticsValidation');
 
 const valid = {
   sessionId: '12345678-1234-4234-a234-123456789abc',
@@ -35,4 +35,20 @@ test('rejects invalid shapes, injection-like paths and missing fields', () => {
   assert.equal(validateEvent({ ...valid, path: '/project/abc' }), null);
   assert.equal(validateEvent({ ...valid, source: '' }), null);
   assert.equal(validateEvent({ ...valid, device: null }), null);
+});
+
+test('supports coarse browser categories and tagged social campaigns', () => {
+  const payload = validateEvent({ ...valid, browser: 'chrome', campaign: 'portfolio_launch' });
+  assert.equal(payload.browser, 'chrome');
+  assert.equal(payload.campaign, 'portfolio_launch');
+  assert.equal(validateEvent({ ...valid, browser: 'full user agent' }), null);
+  assert.equal(validateEvent({ ...valid, campaign: 'foo@example.com' }), null);
+});
+
+test('takes location only from coarse deployment headers', () => {
+  assert.deepEqual(extractRegion({ 'x-vercel-ip-country': 'GH', 'x-vercel-ip-country-region': 'AA' }),
+    { country: 'GH', region: 'AA' });
+  assert.deepEqual(extractRegion({}), { country: 'ZZ', region: 'Unknown' });
+  assert.deepEqual(extractRegion({ 'x-vercel-ip-country': 'bad-country', 'x-vercel-ip-country-region': 'x' }),
+    { country: 'ZZ', region: 'Unknown' });
 });
