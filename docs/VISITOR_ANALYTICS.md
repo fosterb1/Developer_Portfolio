@@ -40,3 +40,16 @@ The current Vercel project has `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` targe
 8. Keep the PR in draft until verification and owner review are complete.
 
 **Test coverage caveat:** The mocked database tests check parameter binding, reporting shape, table initialization, duplicate-suppression SQL, daily-cap SQL, and retention SQL. They do not validate actual SQL execution, Vercel runtime auth, or cross-request concurrency. These require separate tests before activation.\n\n**Accuracy caveat:** A public analytics ingestion endpoint cannot reliably distinguish bots from humans or prevent sophisticated spoofing. Session counts are approximate, not individuals. Do not use these figures for advertising billing or legal reporting.
+
+## Audience insights dashboard (presentation update)
+
+The admin overview now provides four key metrics (page views, estimated sessions, page views per session, and tagged-campaign views), a daily UTC traffic chart with zero-activity days visible, geography and referrer breakdowns, campaign performance, device/browser categories, data-completeness indicators, and a CSV export of aggregate counts. The campaign links panel supplies ready-to-share LinkedIn and Facebook URLs. These features use the **existing** admin aggregates, without adding costly requests or creating additional tables.
+
+**Important:** The chart does not measure dwell time, engagement duration, conversions, bounce rate, or unique humans. Do not label these metrics as known when they are not collected. CSV data is aggregated only; session identifiers are not exported. Geography marked `ZZ / Unknown` reflects absent/unusable hosting geo metadata or records collected before the migration. Browser `unknown` can similarly reflect older data. Do not infer visitor identity or home address.
+
+## Debugging incomplete location data
+
+1. Compare new visits after the region/campaign release with older records (old records are not backfilled).
+2. If all new visits are still `ZZ`, inspect whether the request actually reaches the Vercel-hosted API endpoint and whether its trusted request geolocation headers are provided. A separate API host may not supply Vercel metadata.
+3. Do not trust client-supplied country or precise coordinates. Do not persist IP addresses, detailed user agents, or city-level locations merely to fill in dashboard fields.
+4. For a campaign attribution check, post links with `utm_source=linkedin` or `utm_source=facebook` and `utm_campaign=portfolio_launch`. Ordinary untagged clicks will be recorded as `none` when the source cannot be inferred.
