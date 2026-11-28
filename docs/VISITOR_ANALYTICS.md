@@ -32,11 +32,11 @@ The current Vercel project has `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` targe
 
 1. Confirm the preview uses a **separate test Turso database**, not the production database; preview visits otherwise mix with production and may create the analytics table in production.
 2. Run `npm ci --prefix client` and `npm run build --prefix client`.
-3. Run `npm ci --prefix server` and `node --test server/analyticsStore.test.js`.
+3. Run `npm test` (runs payload validation and dependency-free fake-database backend integration tests). These tests do not reach Turso. Then run a separate real-database test with isolated preview credentials when available.
 4. Test: homepage visit, numeric project page, refresh deduplication, opt-outs, failed analytics requests, admin login, and 401 response without a bearer token.
 5. Test the Analytics tab with 7 and 30 days, empty state, and browser/mobile layouts.
 6. Check Turso write/read quotas, set provider-level bot protection/rate limits, and add a public privacy notice appropriate for your visitors' jurisdictions.
 7. Confirm that Vercel preview does not auto-deploy this branch against production resources.
 8. Keep the PR in draft until verification and owner review are complete.
 
-**Accuracy caveat:** A public analytics ingestion endpoint cannot reliably distinguish bots from humans or prevent sophisticated spoofing. Session counts are approximate, not individuals. Do not use these figures for advertising billing or legal reporting.
+**Test coverage caveat:** The mocked database tests check parameter binding, reporting shape, table initialization, duplicate-suppression SQL, daily-cap SQL, and retention SQL. They do not validate actual SQL execution, Vercel runtime auth, or cross-request concurrency. These require separate tests before activation.\n\n**Accuracy caveat:** A public analytics ingestion endpoint cannot reliably distinguish bots from humans or prevent sophisticated spoofing. Session counts are approximate, not individuals. Do not use these figures for advertising billing or legal reporting.
