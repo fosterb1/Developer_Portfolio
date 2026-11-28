@@ -28,6 +28,42 @@ function referralSource() {
   }
 }
 
+const CAMPAIGN_KEY = 'portfolio.analytics.campaign';
+function campaignDetails(search) {
+  try {
+    const params = new URLSearchParams(search);
+    let source = params.get('utm_source');
+    let campaign = params.get('utm_campaign');
+    if (source && !/^[a-z0-9.-]{1,120}$/i.test(source)) source = null;
+    if (campaign && !/^[a-z0-9_-]{1,40}$/i.test(campaign)) campaign = null;
+    if (source || campaign) {
+      const details = {
+        source: source || referralSource(),
+        campaign: campaign || 'none',
+      };
+      sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(details));
+      return details;
+    }
+    const stored = sessionStorage.getItem(CAMPAIGN_KEY);
+    if (stored) {
+      const details = JSON.parse(stored);
+      if (/^[a-z0-9.-]{1,120}$/i.test(details.source) &&
+          /^[a-z0-9_-]{1,40}$/i.test(details.campaign)) return details;
+    }
+  } catch { /* Private mode or storage disabled: fall back to referrer. */ }
+  return { source: referralSource(), campaign: 'none' };
+}
+
+function browserCategory() {
+  const ua = navigator.userAgent || '';
+  if (/Edg\//.test(ua)) return 'edge';
+  if (/OPR\//.test(ua)) return 'opera';
+  if (/Firefox\//.test(ua)) return 'firefox';
+  if (/Chrome\//.test(ua) || /CriOS\//.test(ua)) return 'chrome';
+  if (/Safari\//.test(ua)) return 'safari';
+  return 'other';
+}
+
 function deviceCategory() {
   if (window.matchMedia('(max-width: 640px)').matches) return 'mobile';
   if (window.matchMedia('(max-width: 1024px)').matches) return 'tablet';
@@ -35,7 +71,7 @@ function deviceCategory() {
 }
 
 export default function VisitTracker() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     // Explicit deployment opt-in; disabled for all previews by default.
@@ -46,6 +82,7 @@ export default function VisitTracker() {
     if (!sessionId) return;
 
     const controller = new AbortController();
+    const attribution = campaignDetails(search);
     // Analytics must never block, redirect or change the public page.
     fetch(`${API_BASE}/api/analytics/visit`, {
       method: 'POST',
@@ -53,8 +90,10 @@ export default function VisitTracker() {
       body: JSON.stringify({
         sessionId,
         path: pathname,
-        source: referralSource(),
+        source: attribution.source,
+        campaign: attribution.campaign,
         device: deviceCategory(),
+        browser: browserCategory(),
       }),
       credentials: 'omit',
       keepalive: true,
@@ -62,7 +101,7 @@ export default function VisitTracker() {
     }).catch(() => { /* Analytics is best-effort. */ });
 
     return () => controller.abort();
-  }, [pathname]);
+  }, [pathname, search]);
 
   return null;
 }
