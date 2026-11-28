@@ -49,7 +49,11 @@ async function recordEvent(event) {
         SELECT 1 FROM visitor_events
         WHERE session_id = ? AND path = ?
           AND recorded_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 seconds')
-      )`,
+      )
+      AND (
+        SELECT COUNT(*) FROM visitor_events
+        WHERE recorded_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', 'start of day')
+      ) < 2000`,
     args: [event.sessionId, event.path, event.source, event.device, event.sessionId, event.path],
   });
   return result.rowsAffected > 0;
