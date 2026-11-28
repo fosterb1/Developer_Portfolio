@@ -5,6 +5,7 @@ import ProfileForm from '../components/ProfileForm';
 import ProjectForm from '../components/ProjectForm';
 import SecuritySettings from '../components/SecuritySettings';
 import SkillManager from '../components/SkillManager';
+import VisitorAnalytics from '../components/VisitorAnalytics';
 import { useAuth } from '../state/AuthContext';
 import { useProfile } from '../state/ProfileContext';
 
@@ -12,6 +13,7 @@ const tabs = [
   { id: 'projects', label: 'Projects', icon: 'fa-code' },
   { id: 'profile', label: 'Profile', icon: 'fa-user-edit' },
   { id: 'skills', label: 'Skills', icon: 'fa-chart-bar' },
+  { id: 'analytics', label: 'Analytics', icon: 'fa-chart-line' },
   { id: 'security', label: 'Security', icon: 'fa-shield-alt' },
 ];
 
@@ -160,6 +162,12 @@ const Admin = () => {
       {actionError && <div className="cms-alert cms-alert--error" role="alert">{actionError}</div>}
 
       <div className="cms-stage">
+        {activeTab === 'analytics' && (
+          <section role="tabpanel" aria-label="Visitor analytics">
+            <VisitorAnalytics token={token} />
+          </section>
+        )}
+
         {activeTab === 'security' && (
           <section className="cms-content-narrow" role="tabpanel" aria-label="Security settings">
             <SecuritySettings currentEmail={user?.email} onUpdate={handleUpdateCredentials} />

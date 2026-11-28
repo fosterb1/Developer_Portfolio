@@ -12,18 +12,24 @@ const Project = () => {
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
+    let active = true;
     const fetchProject = async () => {
+      setLoading(true);
+      setError(null);
+      setProject(null);
+      setActiveImage(0);
       try {
-        const data = await request(`/api/projects/${id}`);
-        setProject(data);
-      } catch (err) {
-        setError('Failed to load project details');
+        const data = await request(`/api/projects/${encodeURIComponent(id)}`);
+        if (active) setProject(data);
+      } catch {
+        if (active) setError('Failed to load project details');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchProject();
+    return () => { active = false; };
   }, [id]);
 
   if (loading) {
@@ -43,9 +49,14 @@ const Project = () => {
     );
   }
 
+  const techStack = Array.isArray(project.techStack) ? project.techStack : [];
+  const images = Array.isArray(project.images)
+    ? project.images.filter((image) => typeof image === 'string' && image.trim())
+    : [];
   const getImageUrl = (path) => {
     if (!path) return '';
-    return path.startsWith('http') ? path : `${API_BASE}${path}`;
+    if (/^(https?:)?\/\//i.test(path) || path.startsWith('/assets/')) return path;
+    return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
   };
 
   return (
@@ -57,33 +68,39 @@ const Project = () => {
       <div className="project-detail-header">
         <h1 className="section-title" style={{ textAlign: 'left', marginBottom: '0.5rem' }}>{project.title}</h1>
         <div className="tech-stack" style={{ justifyContent: 'flex-start', marginBottom: '2rem' }}>
-          {project.techStack.map((tech, index) => (
+          {techStack.map((tech, index) => (
             <span key={index} className="tech-tag">{tech}</span>
           ))}
         </div>
       </div>
 
-      <div className="project-detail-content" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem' }}>
+      <div className="project-detail-content" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '3rem' }}>
         <div className="project-gallery">
-          {project.images && project.images.length > 0 ? (
+          {images.length > 0 ? (
             <>
               <div className="main-image" style={{ marginBottom: '1rem', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }}>
                 <img 
-                  src={getImageUrl(project.images[activeImage])} 
+                  src={getImageUrl(images[activeImage] || images[0])} 
                   alt={project.title} 
                   style={{ width: '100%', height: 'auto', display: 'block' }} 
                 />
               </div>
               <div className="thumbnail-list" style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '10px' }}>
-                {project.images.map((img, idx) => (
-                  <div 
-                    key={idx} 
+                {images.map((img, idx) => (
+                  <button
+                    type="button"
+                    key={idx}
                     onClick={() => setActiveImage(idx)}
-                    style={{ 
-                      width: '80px', 
-                      height: '60px', 
-                      borderRadius: '8px', 
-                      overflow: 'hidden', 
+                    aria-label={`Show project image ${idx + 1} of ${images.length}`}
+                    aria-pressed={activeImage === idx}
+                    style={{
+                      width: '80px',
+                      minWidth: '80px',
+                      height: '60px',
+                      padding: 0,
+                      background: 'transparent',
+                      borderRadius: '8px',
+                      overflow: 'hidden',
                       cursor: 'pointer',
                       border: activeImage === idx ? '2px solid var(--primary-color)' : '2px solid transparent',
                       opacity: activeImage === idx ? 1 : 0.7
@@ -91,15 +108,17 @@ const Project = () => {
                   >
                     <img 
                       src={getImageUrl(img)} 
-                      alt={`Thumbnail ${idx}`} 
+                      alt={`${project.title || 'Project'} preview ${idx + 1}`} 
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                      loading="lazy"
+                      decoding="async"
                     />
-                  </div>
+                  </button>
                 ))}
               </div>
             </>
           ) : (
-            <div className="no-image" style={{ background: '#eee', padding: '2rem', borderRadius: '12px', textAlign: 'center' }}>
+            <div className="no-image" style={{ padding: '2rem', borderRadius: '12px', textAlign: 'center' }}>
               No images available
             </div>
           )}
@@ -119,14 +138,14 @@ const Project = () => {
             )}
           </div>
 
-          <div className="project-description" style={{ color: 'var(--dark-color)' }}>
+          <div className="project-description" style={{ color: 'inherit' }}>
             <h3 style={{ marginBottom: '1rem' }}>Overview</h3>
-            <p style={{ fontSize: '1.1rem', marginBottom: '2rem' }}>{project.shortDescription}</p>
+            <p style={{ fontSize: '1.1rem', marginBottom: '2rem' }}>{project.shortDescription || 'Project overview coming soon.'}</p>
             
             <h3 style={{ marginBottom: '1rem' }}>Detailed Description</h3>
             <div className="markdown-body" style={{ lineHeight: '1.8' }}>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {project.fullDescription}
+                {typeof project.fullDescription === 'string' ? project.fullDescription : ''}
               </ReactMarkdown>
             </div>
           </div>

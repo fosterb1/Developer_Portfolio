@@ -15,7 +15,7 @@ const Home = () => {
     const fetchProjects = async () => {
       try {
         const data = await request('/api/projects');
-        setProjects(data);
+        setProjects(Array.isArray(data) ? data.filter((item) => item && item.id != null) : []);
       } catch (err) {
         console.error('Failed to fetch projects:', err);
         setError(err.message || 'Failed to load projects');
@@ -43,11 +43,11 @@ const Home = () => {
           
           {loading ? (
             <div className="text-center">
-              <p>Loading projects...</p>
+              <p role="status">Loading projects...</p>
             </div>
           ) : error ? (
             <div className="text-center">
-              <p className="text-red-500">{error}</p>
+              <p className="text-red-500" role="alert">{error}</p>
             </div>
           ) : (
             <div className="projects-grid">
