@@ -104,6 +104,8 @@ app.get("/api/health", (_req, res) => {
 // No analytics on admin routes; anonymous, session-scoped counts only.
 // Do not rely on this public endpoint for audited or bot-proof metrics.
 app.post("/api/analytics/visit", async (req, res) => {
+  // Explicit opt-in: no analytics collection on previews or production by default.
+  if (process.env.ANALYTICS_ENABLED !== "true") return res.status(204).end();
   if (req.headers.dnt === "1" || req.headers["sec-gpc"] === "1") {
     return res.status(204).end();
   }
