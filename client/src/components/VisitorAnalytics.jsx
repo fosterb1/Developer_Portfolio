@@ -100,8 +100,11 @@ function exportCSV(data) {
   const element = document.createElement('a');
   element.href = url;
   element.download = 'portfolio-analytics-' + data.days + 'd.csv';
+  document.body.appendChild(element);
   element.click();
-  URL.revokeObjectURL(url);
+  element.remove();
+  // Give browsers time to start the download before releasing the blob URL.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function VisitorAnalytics({ token }) {
@@ -155,7 +158,7 @@ export default function VisitorAnalytics({ token }) {
           <section className="cms-insights-panel">
             <div className="cms-insights-panel-head"><div><h3>Data coverage</h3><p>How complete is the recorded visit metadata?</p></div></div>
             <div className="cms-insights-quality"><div><span>Known country</span><strong>{knownCountryPercent}%</strong></div><div className="cms-insights-track"><span style={{ width: knownCountryPercent + '%' }}/></div></div>
-            <div className="cms-insights-quality"><div><span>Known browser family</span><strong>{knownBrowserPercent}%</strong></div><div className="cms-insights-track"><span style={{ width: (views ? 100 - percent(unknownBrowsers, views) : 0) + '%' }}/></div></div>
+            <div className="cms-insights-quality"><div><span>Known browser family</span><strong>{knownBrowserPercent}%</strong></div><div className="cms-insights-track"><span style={{ width: knownBrowserPercent + '%' }}/></div></div>
             {unknownCountries > 0 && <p className="cms-insights-warning">Location missing for {number(unknownCountries)} of {number(views)} views. “ZZ / Unknown” means the server did not have a usable country/region value; it does not mean visitors came from one country. Earlier visits cannot be backfilled.</p>}
             <p className="cms-insights-footnote">Location depends on hosting network headers. Browser and campaign fields only exist for visits recorded after their introduction.</p>
           </section>
