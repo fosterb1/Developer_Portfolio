@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { request } from '../services/api';
-import { formatCount as number, sharePercent as percent, isUnknownCategory as isUnknown, summarizeAnalytics, dailyTimeline, analyticsCsv } from './analyticsInsights';
+import { formatCount as number, sharePercent as percent, summarizeAnalytics, dailyTimeline, analyticsCsv } from './analyticsInsights';
 
 const countryLabel = (code) => {
   if (code === 'ZZ' || !code) return 'Unknown location';
