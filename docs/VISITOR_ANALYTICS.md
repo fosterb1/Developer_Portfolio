@@ -1,0 +1,33 @@
+# Visitor analytics (draft feature)
+
+This feature adds an **Analytics** tab to the existing authenticated Admin CMS. The public website records anonymous page-view events when a visitor opens the homepage or a numeric project detail route.
+
+## What it measures
+
+- Page views (deduplicated for the same session and page within 30 seconds)
+- Estimated browser-tab sessions (not unique humans)
+- Top pages, device classes, referring hostnames, and daily views for 7 or 30 days
+
+It **does not identify individual visitors**. It does not collect raw IP addresses, city/country, exact device fingerprints, names, emails, cookies, full referrer URLs or browser user-agent strings. Browser Do Not Track and Global Privacy Control opt-outs are respected. Blocking JavaScript or storage disables tracking.
+
+## Architecture
+
+- React `VisitTracker` calls `POST /api/analytics/visit` on public route navigation.
+- Express validates a strict payload and stores it in Turso/libSQL table `visitor_events`.
+- The CMS calls authenticated `GET /api/admin/analytics?days=7|30`.
+- A table/index is created lazily on the first analytics request, leaving existing database tables unchanged.
+- Events older than 30 days are removed **when the administrator loads the dashboard**, not by a scheduled retention process. If the dashboard is not opened, records can remain longer.
+- A DB-side write cap allows at most approximately 2,000 events per UTC day; high-traffic sites need a stronger provider-level rate limit. Count aggregation, abuse requests and DB reads may still consume quota.
+
+## Release checklist
+
+1. Confirm the preview uses a **separate test Turso database**, not the production database; preview visits otherwise mix with production and may create the analytics table in production.
+2. Run `npm ci --prefix client` and `npm run build --prefix client`.
+3. Run `npm ci --prefix server` and `node --test server/analyticsStore.test.js`.
+4. Test: homepage visit, numeric project page, refresh deduplication, opt-outs, failed analytics requests, admin login, and 401 response without a bearer token.
+5. Test the Analytics tab with 7 and 30 days, empty state, and browser/mobile layouts.
+6. Check Turso write/read quotas, set provider-level bot protection/rate limits, and add a public privacy notice appropriate for your visitors' jurisdictions.
+7. Confirm that Vercel preview does not auto-deploy this branch against production resources.
+8. Keep the PR in draft until verification and owner review are complete.
+
+**Accuracy caveat:** A public analytics ingestion endpoint cannot reliably distinguish bots from humans or prevent sophisticated spoofing. Session counts are approximate, not individuals. Do not use these figures for advertising billing or legal reporting.
