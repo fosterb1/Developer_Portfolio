@@ -92,11 +92,15 @@ export default function VisitorAnalytics({ token }) {
           </div>
           <p className="cms-analytics-note">
             Sessions are per browser tab session, not verified people. Refreshes are de-duplicated within 30 seconds.
-            Traffic from bots, privacy tools or blocked requests may affect results.
+            Traffic from bots, privacy tools or blocked requests may affect results. Countries and regions are approximate, based on hosting network metadata; missing values show Unknown.
           </p>
           <div className="cms-analytics-grid">
             <Breakdown title="Popular pages" rows={data.pages || []} emptyText="No page views recorded yet." />
-            <Breakdown title="Referral sources" rows={data.sources || []} emptyText="No referral data yet." />
+            <Breakdown title="Visitor countries" rows={data.countries || []} emptyText="No country data yet. Older visits may be unknown." />
+            <Breakdown title="Country / region" rows={data.regions || []} emptyText="No region data yet. Region depends on Vercel availability." />
+            <Breakdown title="Social and referral sources" rows={data.sources || []} emptyText="No referral data yet." />
+            <Breakdown title="Campaigns" rows={data.campaigns || []} emptyText="No tagged campaign visits yet." />
+            <Breakdown title="Browsers" rows={data.browsers || []} emptyText="No browser data yet." />
             <Breakdown title="Devices" rows={data.devices || []} emptyText="No device data yet." />
             <section className="cms-analytics-panel">
               <h3>Daily page views</h3>

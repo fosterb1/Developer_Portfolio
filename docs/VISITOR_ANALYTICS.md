@@ -8,7 +8,7 @@ This feature adds an **Analytics** tab to the existing authenticated Admin CMS. 
 - Estimated browser-tab sessions (not unique humans)
 - Top pages, device classes, referring hostnames, and daily views for 7 or 30 days
 
-It **does not identify individual visitors**. It does not collect raw IP addresses, city/country, exact device fingerprints, names, emails, cookies, full referrer URLs or browser user-agent strings. Browser Do Not Track and Global Privacy Control opt-outs are respected. Blocking JavaScript or storage disables tracking.
+Approximate country and region are derived on the server from Vercel's geolocation routing headers, not from IP addresses stored in the database. Missing locations show Unknown. Country/region fields are available only for new events after this release; old records remain Unknown.\n\nFor campaign attribution, link to your homepage with `?utm_source=linkedin&utm_campaign=portfolio_launch` or `?utm_source=facebook&utm_campaign=portfolio_launch`. Referrers may be lost in social apps, so these tags improve attribution. They are optional; the tracker keeps only a validated source and campaign label.\n\nIt **does not identify individual visitors**. It does not collect raw IP addresses, city, exact device fingerprints, names, emails, cookies, full referrer URLs or browser user-agent strings. Approximate country, state/province-level region codes, and browser family are stored as categories. Browser Do Not Track and Global Privacy Control opt-outs are respected. Blocking JavaScript or storage disables tracking.
 
 ## Feature gates and environment isolation
 
@@ -24,7 +24,7 @@ The current Vercel project has `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` targe
 - React `VisitTracker` calls `POST /api/analytics/visit` on public route navigation.
 - Express validates a strict payload and stores it in Turso/libSQL table `visitor_events`.
 - The CMS calls authenticated `GET /api/admin/analytics?days=7|30`.
-- A table/index is created lazily on the first analytics request, leaving existing database tables unchanged.
+- The analytics table/index is created lazily; an additive migration adds country, region, browser and campaign columns to the analytics table only, preserving previous event rows.
 - Events older than 30 days are removed **when the administrator loads the dashboard**, not by a scheduled retention process. If the dashboard is not opened, records can remain longer.
 - A DB-side write cap allows at most approximately 2,000 events per UTC day; high-traffic sites need a stronger provider-level rate limit. Count aggregation, abuse requests and DB reads may still consume quota.
 
