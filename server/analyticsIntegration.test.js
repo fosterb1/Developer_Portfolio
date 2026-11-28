@@ -41,12 +41,12 @@ test('recordEvent uses parameterized values, creates table and caps daily writes
   assert.match(calls[1], /PRAGMA table_info/);
   assert.match(calls[2], /CREATE INDEX IF NOT EXISTS/);
   assert.match(calls[3].sql, /NOT EXISTS/);
-  assert.match(calls[2].sql, /COUNT\(\*\)/);
-  assert.match(calls[2].sql, /< 2000/);
+  assert.match(calls[3].sql, /COUNT\(\*\)/);
+  assert.match(calls[3].sql, /< 2000/);
   assert.deepEqual(calls[3].args, [
     event.sessionId, event.path, event.source, event.device, "ZZ", "Unknown", "unknown", "none", event.sessionId, event.path,
   ]);
-  assert.doesNotMatch(calls[2].sql, /github\.com/);
+  assert.doesNotMatch(calls[3].sql, /github\.com/);
 });
 
 test('recordEvent reports suppressed duplicates without a second write', async () => {
