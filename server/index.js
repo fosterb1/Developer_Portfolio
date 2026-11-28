@@ -20,6 +20,7 @@ const {
 const { getProfile, updateProfile } = require("./profileStore");
 const { listSkills, createSkill, deleteSkill } = require("./skillStore");
 const { client, initSchema } = require("./db");
+const { validateEvent, recordEvent, getAnalytics, pruneOldEvents } = require("./analyticsStore");
 
 dotenv.config({ path: path.join(__dirname, ".env") });
 
@@ -97,6 +98,36 @@ const parseImages = (existing, files) => {
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// --- PRIVACY-CONSCIOUS VISITOR ANALYTICS ---
+// No analytics on admin routes; anonymous, session-scoped counts only.
+// Do not rely on this public endpoint for audited or bot-proof metrics.
+app.post("/api/analytics/visit", async (req, res) => {
+  if (req.headers.dnt === "1" || req.headers["sec-gpc"] === "1") {
+    return res.status(204).end();
+  }
+  const event = validateEvent(req.body);
+  if (!event) return res.status(400).json({ error: "Invalid visit event" });
+  try {
+    await recordEvent(event);
+    res.status(204).end();
+  } catch (error) {
+    console.error("Analytics recording failed:", error);
+    res.status(503).json({ error: "Analytics unavailable" });
+  }
+});
+
+app.get("/api/admin/analytics", requireAuth, async (req, res) => {
+  try {
+    const days = req.query.days === "7" ? 7 : 30;
+    // Expire records during administrator access; avoids a paid scheduler.
+    await pruneOldEvents();
+    res.json(await getAnalytics({ days }));
+  } catch (error) {
+    console.error("Analytics dashboard failed:", error);
+    res.status(503).json({ error: "Analytics unavailable" });
+  }
 });
 
 // --- PROFILE ENDPOINTS ---
