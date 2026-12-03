@@ -53,18 +53,23 @@ const Hero = () => {
       <div className="container hero-container">
         <div className="hero-content">
           <div className="hero-text">
-            <p className="greeting">Hello, I'm</p>
+            <p className="greeting"><span className="portfolio-hello-dot" aria-hidden="true" /> Hello, I'm</p>
             <h1 className="hero-title">{firstName} <span className="highlight">{lastName}</span></h1>
             <p className="hero-subtitle">{profile.title}</p>
+            <p className="portfolio-hero-punchline">I turn complex problems into things people actually want to use.</p>
             <p className="hero-description">{profile.heroBio}</p>
 
+            <div className="portfolio-hero-topics" aria-label="Areas of focus"><span>Engineering</span><span>Analytics</span><span>Automation</span></div>
             <div className="btn-container">
               {profile.resumeUrl && (
                 <button className="btn btn-primary" onClick={() => window.open(getImageUrl(profile.resumeUrl), '_blank', 'noopener,noreferrer')}>
                   <i className="fas fa-download"></i> Download CV
                 </button>
               )}
-              <button className="btn btn-secondary" onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>
+              <button className="btn btn-secondary" onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+                <i className="fas fa-arrow-right" aria-hidden="true"></i> Explore My Work
+              </button>
+              <button className="btn portfolio-contact-link" onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
                 <i className="fas fa-envelope"></i> Contact Me
               </button>
             </div>
