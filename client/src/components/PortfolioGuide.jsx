@@ -108,8 +108,9 @@ export default function PortfolioGuide() {
     <aside className={'portfolio-guide' + (active ? ' is-touring' : '')} aria-label="Portfolio guided tour">
       {!active ? (
         <button type="button" className="portfolio-guide-launch" onClick={begin} aria-label="Meet the walking portfolio guide and start a tour">
-          <span className="portfolio-guide-mini" aria-hidden="true">✦</span>
-          <span>Meet your guide</span>
+          <span className="portfolio-guide-mini" aria-hidden="true"><span className="portfolio-guide-mini-face"><span className="portfolio-guide-mini-eye" /><span className="portfolio-guide-mini-eye" /><span className="portfolio-guide-mini-smile" /></span></span>
+          <span className="portfolio-guide-launch-copy"><strong>Meet your guide</strong><small>Tap for a mini tour</small></span>
+          <span className="portfolio-guide-launch-arrow" aria-hidden="true">↗</span>
         </button>
       ) : (
         <div className="portfolio-guide-stage" style={{
