@@ -18,6 +18,7 @@ const {
   updateVisibility,
 } = require("./projectStore");
 const { getProfile, updateProfile } = require("./profileStore");
+const { kasaProject, isKasaProject } = require("./kasaFeaturedProject");
 const { listSkills, createSkill, deleteSkill } = require("./skillStore");
 const { client, initSchema } = require("./db");
 const { extractRegion } = require("./analyticsValidation");
@@ -304,6 +305,20 @@ app.get("/api/projects", async (_req, res) => {
     res.json(projects);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+// Admin-only optional import: makes the curated public Kasa case study editable
+// through the existing CMS, without changing or deleting other project records.
+app.post("/api/admin/projects/import-kasa", requireAuth, async (_req, res) => {
+  try {
+    const existing = (await listProjects({ includeDrafts: true })).find(isKasaProject);
+    if (existing) return res.json({ project: existing, created: false });
+    const project = await createProject(kasaProject);
+    return res.status(201).json({ project, created: true });
+  } catch (error) {
+    console.error("Kasa project import failed:", error);
+    return res.status(503).json({ error: "Could not import Kasa project." });
   }
 });
 
