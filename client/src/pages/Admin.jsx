@@ -257,7 +257,7 @@ const Admin = () => {
                     {projects.map((project) => {
                       const busy = pendingProjectId === project.id;
                       const image = project.images?.[0];
-                      const imageUrl = image ? (image.startsWith('http') ? image : API_BASE + image) : '/assets/project1.png';
+                      const imageUrl = image ? (image.startsWith('http') || image.startsWith('/kasa/') ? image : API_BASE + image) : '/assets/project1.png';
                       return (
                         <article key={project.id} className="cms-project-card">
                           <div className="cms-project-media">

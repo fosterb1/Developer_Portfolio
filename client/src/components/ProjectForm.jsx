@@ -94,7 +94,7 @@ export default function ProjectForm({ initialProject, onSubmit, submitLabel = 'S
                   aria-pressed={keep}
                   onClick={() => setKeptImages((current) => current.includes(image) ? current.filter((item) => item !== image) : [...current, image])}
                 >
-                  <img src={image.startsWith('http') ? image : API_BASE + image} alt="" />
+                  <img src={image.startsWith('http') || image.startsWith('/kasa/') ? image : API_BASE + image} alt="" />
                   <span>{keep ? 'Keeping' : 'Removed'}</span>
                 </button>
               );

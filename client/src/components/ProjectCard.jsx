@@ -1,15 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { API_BASE } from "../services/api";
+import { projectTeaser } from "./projectTeaser";
 
 const ProjectCard = ({ project }) => {
-  const { id, title, shortDescription, repoUrl, liveUrl } = project;
+  const { id, title, repoUrl, liveUrl } = project;
   // CMS records created before tech-stack or image fields existed can be incomplete.
   const techStack = Array.isArray(project.techStack) ? project.techStack : [];
   const images = Array.isArray(project.images) ? project.images : [];
   const firstImage = images.find((image) => typeof image === "string" && image.trim());
   const imageUrl = firstImage
-    ? /^(https?:)?\/\//i.test(firstImage) || firstImage.startsWith("/assets/")
+    ? /^(https?:)?\/\//i.test(firstImage) || firstImage.startsWith("/assets/") || firstImage.startsWith("/kasa/")
       ? firstImage
       : `${API_BASE}${firstImage.startsWith("/") ? "" : "/"}${firstImage}`
     : "/assets/project1.png";
@@ -41,7 +42,7 @@ const ProjectCard = ({ project }) => {
       </div>
       <div className="project-content">
         <h3>{title}</h3>
-        <p>{shortDescription}</p>
+        <p className="project-card-teaser">{projectTeaser(project)}</p>
         <div className="project-links">
           <Link to={`/project/${id}`} className="project-link">
             <i className="fas fa-info-circle" aria-hidden="true"></i> Details
