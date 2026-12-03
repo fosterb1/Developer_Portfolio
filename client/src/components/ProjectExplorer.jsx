@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import ProjectCard from './ProjectCard';
+import { projectCategories } from './projectCategories';
 
 const FILTERS = [
   { id: 'all', label: 'All projects' },
@@ -9,24 +10,12 @@ const FILTERS = [
   { id: 'systems', label: 'Systems & tools' },
 ];
 
-const RULES = {
-  web: /react|django|javascript|typescript|next\.?js|node|full.stack|frontend|backend|website|web app|mobile|api/i,
-  data: /power\s*bi|analytics|dashboard|data|sql|machine learning|reporting|visuali[sz]ation|statistics/i,
-  automation: /automat|workflow|appscript|apps script|reconcil|integration|make\.com|bot|erp/i,
-  systems: /compiler|programming language|kasa|system|c\+\+|java|cli|tool|library|interpreter/i,
-};
-function matchesFilter(project, category) {
-  if (category === 'all') return true;
-  const combined = [project.title, project.shortDescription, ...(Array.isArray(project.techStack) ? project.techStack : [])].filter((item) => typeof item === 'string').join(' ');
-  return RULES[category].test(combined);
-}
-
 export default function ProjectExplorer({ projects }) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const visible = useMemo(() => projects.filter((project) => {
     const text = [project.title, project.shortDescription, ...(Array.isArray(project.techStack) ? project.techStack : [])].filter((v) => typeof v === 'string').join(' ').toLowerCase();
-    return matchesFilter(project, filter) && text.includes(query.trim().toLowerCase());
+    return (filter === 'all' || projectCategories(project).includes(filter)) && text.includes(query.trim().toLowerCase());
   }), [projects, filter, query]);
 
   return (
@@ -34,7 +23,7 @@ export default function ProjectExplorer({ projects }) {
       <div className="portfolio-explorer-intro">
         <div>
           <p className="portfolio-eyebrow">Pick your curiosity</p>
-          <p className="portfolio-explorer-copy">Explore the problems, not just the tech stack. Filter my work by what interests you.</p>
+          <p className="portfolio-explorer-copy">Browse by what each project actually does. Categories are detected from project descriptions.</p>
         </div>
         <label className="portfolio-project-search">
           <span className="sr-only">Search projects</span>
