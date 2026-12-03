@@ -1,15 +1,12 @@
-// Curated first-party project. Intentionally separate from the CMS database:
-// publishing Kasa must never overwrite or reseed a user's existing projects.
-// Screenshot service images render the actual publicly available Kasa website.
-// Replace them with self-hosted captured screenshots when permanent assets exist.
+// Curated Kasa project template. Database import is opt-in, additive, and
+// never edits existing records. Screenshots are actual captures from the
+// public Kasa Academy, stored permanently in this repository.
 const ACADEMY = 'https://kasa-learning-academy.vercel.app';
-const capture = (path) =>
-  'https://image.thum.io/get/width/1200/crop/800/noanimate/' + ACADEMY + path;
 
 const kasaProject = Object.freeze({
   id: 'kasa',
   title: 'Kasa Programming Language',
-  shortDescription: 'A Twi-first experimental programming language with a native compiler, browser playground, and free learning academy.',
+  shortDescription: 'Learn programming in Twi with Kasa, its interactive playground, and free Academy.',
   fullDescription: `## The idea
 
 Programming should be approachable for learners who are more comfortable with Ghanaian languages than English-first syntax. **Kasa** explores that idea through a Twi-first programming language and a companion learning platform.
@@ -41,9 +38,9 @@ The goal is more than translating keywords: I want to make computational thinkin
   repoUrl: 'https://github.com/fosterb1/kasa_programming_language',
   liveUrl: ACADEMY + '/playground',
   images: [
-    capture('/'),
-    capture('/playground'),
-    capture('/projects'),
+    '/kasa/kasa-academy.png',
+    '/kasa/kasa-studio.png',
+    '/kasa/kasa-projects.png',
   ],
   published: true,
   createdAt: null,
