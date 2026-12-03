@@ -22,9 +22,9 @@ A full-stack React and Express portfolio showcasing software engineering, data a
 
 ## 🤖 Walking Portfolio Guide
 
-The homepage includes a **persistent bottom-right “Meet your guide” launcher**, featuring a little robot face. It is visible without scrolling or opening a menu.
+The homepage **immediately welcomes visitors** with a visible little robot and its speech bubble already open in the bottom-right corner. The greeting says **“Akwaaba!”**, invites visitors to explore, and waits without moving the page. After dismissal, a compact **Meet your guide** launcher remains available.
 
-**Visitor flow:** click **Meet your guide** → the robot travels to a section and briefly highlights its heading → a speech bubble explains what that section contains → click **Next stop** to continue or **End tour** / **×** to dismiss. Press **Escape** to close the tour. Nothing is narrated aloud, and the robot does not autoplay or take over the page.
+**Visitor flow:** the robot is already waiting with its greeting → click **Show me around** to begin → it walks to a section, highlights the heading, and describes what visitors can find → click **Next stop** to continue, or **Not now**, **End tour**, **×**, or **Escape** to dismiss. Dismissed visitors can reopen it using **Meet your guide**. The greeting appears automatically, but **the tour never scrolls or starts walking without a click**. Nothing is narrated aloud.
 
 The current tour includes **Home → About → Experience → Projects → Contact**. On narrow screens the avatar stays in a compact safe position; visitors with the `prefers-reduced-motion` setting receive less movement.
 
