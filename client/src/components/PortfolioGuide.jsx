@@ -40,13 +40,11 @@ export default function PortfolioGuide() {
     let cancelled = false;
     const generation = ++tourGeneration.current;
     const target = document.getElementById(TOUR_STOPS[step].id);
-    setWalking(false);
-    setArrived(false);
     window.clearTimeout(arrivalTimer.current);
 
     if (!target) {
-      setArrived(true);
-      return undefined;
+      arrivalTimer.current = window.setTimeout(() => { if (!cancelled) setArrived(true); }, 0);
+      return () => { cancelled = true; window.clearTimeout(arrivalTimer.current); };
     }
 
     // The guide moves only after a visitor explicitly starts or advances it.
@@ -95,10 +93,16 @@ export default function PortfolioGuide() {
   };
   const begin = () => {
     setStep(0);
+    setWalking(false);
+    setArrived(false);
     setPosition({ x: Math.max(65, window.innerWidth - 95), y: Math.max(140, window.innerHeight - 95) });
     setActive(true);
   };
-  const next = () => setStep((previous) => getNextStop(previous));
+  const next = () => {
+    setWalking(false);
+    setArrived(false);
+    setStep((previous) => getNextStop(previous));
+  };
 
   return (
     <aside className={'portfolio-guide' + (active ? ' is-touring' : '')} aria-label="Portfolio guided tour">
