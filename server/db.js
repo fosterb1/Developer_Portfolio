@@ -1,6 +1,7 @@
 const { createClient } = require("@libsql/client");
 const dotenv = require("dotenv");
 const path = require("path");
+const { importKasaProject } = require("./kasaProjectImport");
 
 dotenv.config({ path: path.join(__dirname, ".env") });
 
@@ -41,6 +42,14 @@ const initSchema = async () => {
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  // Run only in a specifically authorized production rollout. Existing Kasa
+  // records are never altered; a duplicate-safe INSERT is the only write.
+  if (process.env.KASA_CMS_IMPORT_ONCE === 'true' &&
+      process.env.NODE_ENV === 'production' &&
+      process.env.TURSO_DATABASE_URL) {
+    await importKasaProject(client);
+  }
 
   await client.execute(`
     CREATE TABLE IF NOT EXISTS profile (
