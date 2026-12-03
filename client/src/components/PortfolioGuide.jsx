@@ -4,7 +4,7 @@ import './PortfolioGuide.css';
 
 const START = { x: 82, y: 100 };
 const OFFSET = 42;
-const SAFE_EDGE = 348;
+const SAFE_EDGE = 390;
 function clamp(value, low, high) {
   return Math.max(low, Math.min(high, value));
 }
@@ -54,17 +54,19 @@ export default function PortfolioGuide() {
 
     const travel = () => {
       if (cancelled || generation !== tourGeneration.current) return;
-      const rect = target.getBoundingClientRect();
+      const touchTarget = target.querySelector('.portfolio-hero-headline, .section-title, .portfolio-project-search, h2, h1') || target;
+      const rect = touchTarget.getBoundingClientRect();
       const width = window.innerWidth;
       const height = window.innerHeight;
       const x = clamp(rect.left + Math.min(rect.width * 0.65, 150), Math.min(SAFE_EDGE, width * 0.5), Math.max(Math.min(SAFE_EDGE, width * 0.5), width - 80));
-      const y = clamp(rect.top + Math.min(rect.height * 0.3, 100) + OFFSET, 95, height - 104);
+      const y = clamp(rect.top + Math.min(rect.height * 0.3, 100) + OFFSET, Math.min(245, height * 0.48), height - 105);
       setPosition({ x, y });
       setWalking(!reducedMotion && !compact);
       arrivalTimer.current = window.setTimeout(() => {
         if (cancelled || generation !== tourGeneration.current) return;
         setWalking(false);
         setArrived(true);
+        touchTarget.classList.add('portfolio-guide-touched');
       }, reducedMotion || compact ? 80 : 950);
     };
     // Give the requested scroll time to settle without re-running on scroll.
@@ -72,6 +74,7 @@ export default function PortfolioGuide() {
     return () => {
       cancelled = true;
       window.clearTimeout(arrivalTimer.current);
+      (target.querySelector('.portfolio-hero-headline, .section-title, .portfolio-project-search, h2, h1') || target).classList.remove('portfolio-guide-touched');
     };
   }, [active, step, reducedMotion, compact]);
 
