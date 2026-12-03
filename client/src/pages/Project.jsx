@@ -55,7 +55,7 @@ const Project = () => {
     : [];
   const getImageUrl = (path) => {
     if (!path) return '';
-    if (/^(https?:)?\/\//i.test(path) || path.startsWith('/assets/')) return path;
+    if (/^(https?:)?\/\//i.test(path) || path.startsWith('/assets/') || path.startsWith('/kasa/')) return path;
     return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
   };
 
