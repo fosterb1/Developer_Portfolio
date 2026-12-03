@@ -228,7 +228,7 @@ const Admin = () => {
                   </div>
                   <div className="cms-project-actions">
                     {!projects.some((project) => /^(kasa|kasa programming language)$/i.test(project.title?.trim() || '') ||
-                      String(project.repoUrl || '').replace(new RegExp('/+ === 'https://github.com/fosterb1/kasa_programming_language') && (
+                      String(project.repoUrl || '').replace(new RegExp('/+$'), '').toLowerCase() === 'https://github.com/fosterb1/kasa_programming_language') && (
                       <button type="button" className="btn btn-secondary" onClick={handleImportKasa} disabled={kasaImporting || loading}>
                         <i className="fas fa-code" aria-hidden="true"></i> {kasaImporting ? 'Importing Kasa…' : 'Import Kasa to CMS'}
                       </button>
