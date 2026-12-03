@@ -10,7 +10,8 @@ function clamp(value, low, high) {
 }
 
 export default function PortfolioGuide() {
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(true);
+  const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
   const [position, setPosition] = useState(START);
   const [walking, setWalking] = useState(false);
@@ -36,7 +37,7 @@ export default function PortfolioGuide() {
   }, []);
 
   useEffect(() => {
-    if (!active) return undefined;
+    if (!active || !started) return undefined;
     let cancelled = false;
     const generation = ++tourGeneration.current;
     const target = document.getElementById(TOUR_STOPS[step].id);
@@ -74,7 +75,7 @@ export default function PortfolioGuide() {
       window.clearTimeout(arrivalTimer.current);
       (target.querySelector('.portfolio-hero-headline, .section-title, .portfolio-project-search, h2, h1') || target).classList.remove('portfolio-guide-touched');
     };
-  }, [active, step, reducedMotion, compact]);
+  }, [active, started, step, reducedMotion, compact]);
 
   useEffect(() => {
     if (!active) return undefined;
@@ -89,6 +90,7 @@ export default function PortfolioGuide() {
     ++tourGeneration.current;
     window.clearTimeout(arrivalTimer.current);
     setActive(false);
+    setStarted(false);
     setWalking(false);
   };
   const begin = () => {
@@ -97,6 +99,7 @@ export default function PortfolioGuide() {
     setArrived(false);
     setPosition({ x: Math.max(65, window.innerWidth - 95), y: Math.max(140, window.innerHeight - 95) });
     setActive(true);
+    setStarted(true);
   };
   const next = () => {
     setWalking(false);
@@ -105,15 +108,15 @@ export default function PortfolioGuide() {
   };
 
   return (
-    <aside className={'portfolio-guide' + (active ? ' is-touring' : '')} aria-label="Portfolio guided tour">
+    <aside className={'portfolio-guide' + (active ? (started ? ' is-touring' : ' is-welcoming') : '')} aria-label="Portfolio guided tour">
       {!active ? (
-        <button type="button" className="portfolio-guide-launch" onClick={begin} aria-label="Meet the walking portfolio guide and start a tour">
+        <button type="button" className="portfolio-guide-launch" onClick={() => { setActive(true); setStarted(false); }} aria-label="Open walking portfolio guide welcome message">
           <span className="portfolio-guide-mini" aria-hidden="true"><span className="portfolio-guide-mini-face"><span className="portfolio-guide-mini-eye" /><span className="portfolio-guide-mini-eye" /><span className="portfolio-guide-mini-smile" /></span></span>
           <span className="portfolio-guide-launch-copy"><strong>Meet your guide</strong><small>Tap for a mini tour</small></span>
           <span className="portfolio-guide-launch-arrow" aria-hidden="true">↗</span>
         </button>
       ) : (
-        <div className="portfolio-guide-stage" style={{
+        <div className={'portfolio-guide-stage' + (!started ? ' is-waiting' : '')} style={{
           '--guide-x': compact ? '66px' : position.x + 'px',
           '--guide-y': compact ? 'auto' : position.y + 'px',
         }}>
@@ -131,14 +134,14 @@ export default function PortfolioGuide() {
           </div>
           <div className="portfolio-guide-bubble" role="status" aria-live="polite" aria-atomic="true">
             <div className="portfolio-guide-top">
-              <span className="portfolio-guide-progress">{step + 1} / {TOUR_STOPS.length} · {TOUR_STOPS[step].label}</span>
+              <span className="portfolio-guide-progress">{started ? `${step + 1} / ${TOUR_STOPS.length} · ${TOUR_STOPS[step].label}` : 'WELCOME · YOUR LITTLE GUIDE'}</span>
               <button type="button" className="portfolio-guide-close" onClick={close} aria-label="Dismiss portfolio guide">×</button>
             </div>
-            <strong>{arrived ? TOUR_STOPS[step].title : 'On my way…'}</strong>
-            <p>{arrived ? TOUR_STOPS[step].description : 'I’m heading to the next stop.'}</p>
+            <strong>{!started ? 'Akwaaba! 👋' : arrived ? TOUR_STOPS[step].title : 'On my way…'}</strong>
+            <p>{!started ? 'I’m your little portfolio guide. Want me to show you around? I’ll walk you through the interesting bits!' : arrived ? TOUR_STOPS[step].description : 'I’m heading to the next stop.'}</p>
             <div className="portfolio-guide-actions">
-              <button type="button" onClick={next}>{step === TOUR_STOPS.length - 1 ? 'Start again' : 'Next stop'} <span aria-hidden="true">→</span></button>
-              <button type="button" onClick={close}>End tour</button>
+              <button type="button" onClick={started ? next : begin}>{!started ? 'Show me around' : step === TOUR_STOPS.length - 1 ? 'Start again' : 'Next stop'} <span aria-hidden="true">→</span></button>
+              <button type="button" onClick={close}>{started ? 'End tour' : 'Not now'}</button>
             </div>
           </div>
         </div>
