@@ -22,7 +22,7 @@ test('Kasa project contains its actual source, alpha disclaimer and screenshot g
   assert.match(kasaProject.repoUrl, /fosterb1\/kasa_programming_language$/);
   assert.match(kasaProject.fullDescription, /Experimental alpha/);
   assert.equal(kasaProject.images.length, 3);
-  assert.equal(kasaProject.images.every((url) => url.startsWith('https://image.thum.io/get/') && url.includes('kasa-learning-academy.vercel.app')), true);
+  assert.deepEqual(kasaProject.images, ['/kasa/kasa-academy.png','/kasa/kasa-studio.png','/kasa/kasa-projects.png']);
   assert.match(kasaProject.liveUrl, /\/playground$/);
 });
 
