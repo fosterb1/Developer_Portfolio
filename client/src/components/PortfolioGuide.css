@@ -52,3 +52,7 @@
  .portfolio-guide-stage {transition:none!important;}
  .portfolio-guide-avatar *, .portfolio-guide-avatar {animation:none!important;}
 }
+
+/* Briefly acknowledge the section the robot has reached. */
+.portfolio-guide-touched {outline:2px solid rgba(112,227,218,.75);outline-offset:9px;border-radius:8px;transition:outline-color .2s ease;}
+@media(prefers-reduced-motion:reduce){.portfolio-guide-touched {transition:none;}}
