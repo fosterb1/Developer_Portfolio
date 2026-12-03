@@ -70,3 +70,41 @@
 /* Briefly acknowledge the section the robot has reached. */
 .portfolio-guide-touched {outline:2px solid rgba(112,227,218,.75);outline-offset:9px;border-radius:8px;transition:outline-color .2s ease;}
 @media(prefers-reduced-motion:reduce){.portfolio-guide-touched {transition:none;}}
+
+/* The mascot welcomes every visitor immediately, but never auto-scrolls. */
+.portfolio-guide-stage.is-waiting {
+  left:auto!important;
+  right:25px;
+  top:auto!important;
+  bottom:25px;
+  transform:none;
+  transition:none;
+}
+.portfolio-guide-stage.is-waiting .portfolio-guide-avatar {
+  animation:guide-friendly-idle 2.8s ease-in-out infinite;
+}
+@keyframes guide-friendly-idle {
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-5px) rotate(-2deg)}
+}
+@media(max-width:719px){
+  .portfolio-guide-stage.is-waiting {
+    left:auto!important;
+    right:15px;
+    bottom:18px;
+    top:auto!important;
+  }
+  .portfolio-guide-stage.is-waiting .portfolio-guide-bubble{
+    left:auto;
+    right:42px;
+    bottom:104px;
+    width:min(290px,calc(100vw - 35px));
+  }
+  .portfolio-guide-stage.is-waiting .portfolio-guide-bubble::after {
+    left:auto;
+    right:35px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .portfolio-guide-stage.is-waiting .portfolio-guide-avatar { animation:none; }
+}
