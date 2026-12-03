@@ -1,4 +1,5 @@
 const { client } = require("./db");
+const { kasaProject, isKasaProject } = require("./kasaFeaturedProject");
 
 const mapRow = (row) => {
   if (!row) return null;
@@ -34,10 +35,18 @@ const listProjects = async ({ includeDrafts = false } = {}) => {
     : "SELECT * FROM projects WHERE published = 1 ORDER BY created_at DESC";
   
   const result = await client.execute(sql);
-  return result.rows.map(mapRow);
+  const projects = result.rows.map(mapRow);
+  // Public Kasa case study exists even before a CMS administrator imports it.
+  // If an editable CMS record is present, use that record instead of duplicating.
+  if (!includeDrafts && !projects.some(isKasaProject)) return [kasaProject, ...projects];
+  return projects;
 };
 
 const getProject = async (id, { includeDrafts = false } = {}) => {
+  if (id === "kasa" && !includeDrafts) {
+    const existing = await client.execute("SELECT * FROM projects WHERE published = 1 ORDER BY created_at DESC");
+    return existing.rows.map(mapRow).find(isKasaProject) || kasaProject;
+  }
   const sql = includeDrafts
     ? "SELECT * FROM projects WHERE id = ?"
     : "SELECT * FROM projects WHERE id = ? AND published = 1";
