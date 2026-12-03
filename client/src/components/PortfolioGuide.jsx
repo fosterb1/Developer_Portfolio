@@ -4,7 +4,7 @@ import './PortfolioGuide.css';
 
 const START = { x: 82, y: 100 };
 const OFFSET = 42;
-const SAFE_EDGE = 68;
+const SAFE_EDGE = 348;
 function clamp(value, low, high) {
   return Math.max(low, Math.min(high, value));
 }
@@ -18,7 +18,6 @@ export default function PortfolioGuide() {
   const [compact, setCompact] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
   const arrivalTimer = useRef(null);
-  const currentTarget = useRef(null);
   const tourGeneration = useRef(0);
 
   useEffect(() => {
@@ -41,7 +40,6 @@ export default function PortfolioGuide() {
     let cancelled = false;
     const generation = ++tourGeneration.current;
     const target = document.getElementById(TOUR_STOPS[step].id);
-    currentTarget.current = target;
     setWalking(false);
     setArrived(false);
     window.clearTimeout(arrivalTimer.current);
@@ -52,14 +50,14 @@ export default function PortfolioGuide() {
     }
 
     // The guide moves only after a visitor explicitly starts or advances it.
-    target.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' });
+    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
 
     const travel = () => {
       if (cancelled || generation !== tourGeneration.current) return;
       const rect = target.getBoundingClientRect();
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const x = clamp(rect.left + Math.min(rect.width * 0.65, 150), SAFE_EDGE, width - SAFE_EDGE);
+      const x = clamp(rect.left + Math.min(rect.width * 0.65, 150), Math.min(SAFE_EDGE, width * 0.5), Math.max(Math.min(SAFE_EDGE, width * 0.5), width - 80));
       const y = clamp(rect.top + Math.min(rect.height * 0.3, 100) + OFFSET, 95, height - 104);
       setPosition({ x, y });
       setWalking(!reducedMotion && !compact);
