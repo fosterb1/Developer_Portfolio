@@ -228,7 +228,87 @@ const Admin = () => {
                   </div>
                   <div className="cms-project-actions">
                     {!projects.some((project) => /^(kasa|kasa programming language)$/i.test(project.title?.trim() || '') ||
-                      String(project.repoUrl || '').replace(/\\/$/, '').toLowerCase() === 'https://github.com/fosterb1/kasa_programming_language') && (
+                      String(project.repoUrl || '').replace(new RegExp('/+ === 'https://github.com/fosterb1/kasa_programming_language') && (
+                      <button type="button" className="btn btn-secondary" onClick={handleImportKasa} disabled={kasaImporting || loading}>
+                        <i className="fas fa-code" aria-hidden="true"></i> {kasaImporting ? 'Importing Kasa…' : 'Import Kasa to CMS'}
+                      </button>
+                    )}
+                    <button className="btn btn-primary" type="button" onClick={() => {
+                      setActionError('');
+                      setIsCreating(true);
+                    }}>
+                      <i className="fas fa-plus" aria-hidden="true"></i> Add project
+                    </button>
+                  </div>
+                </div>
+
+                {actionError && <div className="cms-alert cms-alert--error" role="alert">{actionError}</div>}
+                {loading ? (
+                  <div className="cms-state" role="status"><span className="cms-spinner" aria-hidden="true"></span> Loading projects…</div>
+                ) : error ? null : projects.length === 0 ? (
+                  <div className="cms-state cms-empty-state">
+                    <i className="fas fa-folder-open" aria-hidden="true"></i>
+                    <h3>No projects yet</h3>
+                    <p>Add your first project to start building your portfolio.</p>
+                    <button className="btn btn-primary" type="button" onClick={() => setIsCreating(true)}>Add your first project</button>
+                  </div>
+                ) : (
+                  <div className="cms-project-grid">
+                    {projects.map((project) => {
+                      const busy = pendingProjectId === project.id;
+                      const image = project.images?.[0];
+                      const imageUrl = image ? (image.startsWith('http') ? image : API_BASE + image) : '/assets/project1.png';
+                      return (
+                        <article key={project.id} className="cms-project-card">
+                          <div className="cms-project-media">
+                            <img src={imageUrl} alt={project.title} />
+                            <span className={'cms-status-pill' + (project.published ? ' is-published' : ' is-draft')}>
+                              {project.published ? 'Published' : 'Draft'}
+                            </span>
+                          </div>
+                          <div className="cms-project-body">
+                            <h3>{project.title}</h3>
+                            <p>{project.shortDescription || 'No short description yet.'}</p>
+                            <div className="cms-project-actions">
+                              <button className="btn btn-secondary cms-button-small" type="button" onClick={() => setEditingProject(project)}>
+                                <i className="fas fa-edit" aria-hidden="true"></i> Edit
+                              </button>
+                              <button
+                                className={'btn btn-secondary cms-button-small cms-visibility-button' + (project.published ? ' is-published' : ' is-draft')}
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleToggleVisibility(project)}
+                              >
+                                <i className={'fas ' + (project.published ? 'fa-eye-slash' : 'fa-eye')} aria-hidden="true"></i>
+                                {busy ? 'Updating…' : project.published ? 'Unpublish' : 'Publish'}
+                              </button>
+                              <button
+                                className="btn btn-secondary cms-button-small cms-danger-button"
+                                type="button"
+                                disabled={busy}
+                                aria-label={'Delete ' + project.title}
+                                onClick={() => handleDelete(project)}
+                              >
+                                <i className="fas fa-trash" aria-hidden="true"></i> {busy ? 'Working…' : 'Delete'}
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+      </div>
+    </main>
+  );
+};
+
+export default Admin;
+), '').toLowerCase() === 'https://github.com/fosterb1/kasa_programming_language') && (
                       <button type="button" className="btn btn-secondary" onClick={handleImportKasa} disabled={kasaImporting || loading}>
                         <i className="fas fa-code" aria-hidden="true"></i> {kasaImporting ? 'Importing Kasa…' : 'Import Kasa to CMS'}
                       </button>
