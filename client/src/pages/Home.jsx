@@ -5,6 +5,7 @@ import Experience from '../components/Experience';
 import Contact from '../components/Contact';
 import ProjectExplorer from '../components/ProjectExplorer';
 import WorkStory from '../components/WorkStory';
+import PortfolioGuide from '../components/PortfolioGuide';
 import { request } from '../services/api';
 
 const Home = () => {
@@ -58,6 +59,7 @@ const Home = () => {
       </section>
 
       <Contact />
+      <PortfolioGuide />
     </>
   );
 };
