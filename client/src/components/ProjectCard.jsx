@@ -10,7 +10,7 @@ const ProjectCard = ({ project }) => {
   const images = Array.isArray(project.images) ? project.images : [];
   const firstImage = images.find((image) => typeof image === "string" && image.trim());
   const imageUrl = firstImage
-    ? /^(https?:)?\/\//i.test(firstImage) || firstImage.startsWith("/assets/")
+    ? /^(https?:)?\/\//i.test(firstImage) || firstImage.startsWith("/assets/") || firstImage.startsWith("/kasa/")
       ? firstImage
       : `${API_BASE}${firstImage.startsWith("/") ? "" : "/"}${firstImage}`
     : "/assets/project1.png";
