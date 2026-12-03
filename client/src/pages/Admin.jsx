@@ -26,6 +26,7 @@ const Admin = () => {
   const [editingProject, setEditingProject] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
   const [projectSaving, setProjectSaving] = useState(false);
+  const [kasaImporting, setKasaImporting] = useState(false);
   const [pendingProjectId, setPendingProjectId] = useState(null);
   const { token, logout, user } = useAuth();
   const { profile, refreshProfile } = useProfile();
@@ -48,6 +49,19 @@ const Admin = () => {
   useEffect(() => {
     if (activeTab === 'projects') fetchProjects();
   }, [activeTab, fetchProjects]);
+
+  const handleImportKasa = async () => {
+    setKasaImporting(true);
+    setActionError('');
+    try {
+      await request('/api/admin/projects/import-kasa', { method: 'POST', token });
+      await fetchProjects();
+    } catch (requestError) {
+      setActionError(requestError.message || 'Could not import Kasa into the CMS.');
+    } finally {
+      setKasaImporting(false);
+    }
+  };
 
   const handleCreate = async (formData) => {
     setProjectSaving(true);
@@ -212,12 +226,20 @@ const Admin = () => {
                     <p className="cms-eyebrow">Your work</p>
                     <h2 className="cms-section-title">Projects <span className="cms-count">{projects.length}</span></h2>
                   </div>
-                  <button className="btn btn-primary" type="button" onClick={() => {
-                    setActionError('');
-                    setIsCreating(true);
-                  }}>
-                    <i className="fas fa-plus" aria-hidden="true"></i> Add project
-                  </button>
+                  <div className="cms-project-actions">
+                    {!projects.some((project) => /^(kasa|kasa programming language)$/i.test(project.title?.trim() || '') ||
+                      String(project.repoUrl || '').replace(/\\/$/, '').toLowerCase() === 'https://github.com/fosterb1/kasa_programming_language') && (
+                      <button type="button" className="btn btn-secondary" onClick={handleImportKasa} disabled={kasaImporting || loading}>
+                        <i className="fas fa-code" aria-hidden="true"></i> {kasaImporting ? 'Importing Kasa…' : 'Import Kasa to CMS'}
+                      </button>
+                    )}
+                    <button className="btn btn-primary" type="button" onClick={() => {
+                      setActionError('');
+                      setIsCreating(true);
+                    }}>
+                      <i className="fas fa-plus" aria-hidden="true"></i> Add project
+                    </button>
+                  </div>
                 </div>
 
                 {actionError && <div className="cms-alert cms-alert--error" role="alert">{actionError}</div>}
