@@ -1,16 +1,46 @@
-# Modern Developer Portfolio & CMS
+# Developer Portfolio — Interactive Showcase & CMS
 
-A high-performance, full-stack developer portfolio featuring a custom-built Content Management System (CMS). This project is designed to be fully dynamic, allowing you to manage projects, skills, and profile information without touching the code.
+A full-stack React and Express portfolio showcasing software engineering, data analytics, automation, and experimental language design. Visitors can explore real project case studies, filter by project purpose, or take an optional guided tour with a little walking robot. An authenticated CMS supports profile and project management.
+
+**Live portfolio:** https://foster-boadi-mu-indol.vercel.app/  
+**Kasa case study:** https://foster-boadi-mu-indol.vercel.app/project/11
 
 ## 🚀 Features
 
-- **Public Portfolio:** Responsive, modern UI with smooth animations and clean typography.
+- **Interactive Public Portfolio:** Responsive editorial homepage, project search, and purpose-aware keyword filters (Web & Apps, Data & BI, Automation, Systems & Tools).
+- **Walking Guide:** A small CSS-drawn robot can introduce Home, About, Experience, Projects, and Contact using optional, visitor-controlled animations and short descriptions.
+- **Kasa Language Case Study:** Twi-first experimental language, compiler, Academy and live playground links with three first-party screenshots.
 - **Admin CMS:** Secure dashboard to manage your entire portfolio.
 - **Dynamic Projects:** CRUD operations for projects with support for multiple images and Markdown descriptions.
 - **Skill Management:** Categorized skill tracking (Frontend/Backend) with proficiency levels.
-- **Live Profile Editing:** Update your bio, social links, and profile picture instantly.
+- **Live Profile Editing:** Update your bio, social links, and profile picture through the CMS.
+- **Audience Analytics:** Admin-only aggregated visitor trends, coarse traffic geography, referrals, project views and export. These are estimates, not identity-level tracking.
 - **Contact System:** Integrated contact form that sends real-time email notifications.
 - **Cloud Hosting:** Images stored on Cloudinary, Database on Turso (Edge SQLite), and Emails via Resend.
+
+---
+
+## 🤖 Walking Portfolio Guide
+
+The homepage includes a **persistent bottom-right “Meet your guide” launcher**, featuring a little robot face. It is visible without scrolling or opening a menu.
+
+**Visitor flow:** click **Meet your guide** → the robot travels to a section and briefly highlights its heading → a speech bubble explains what that section contains → click **Next stop** to continue or **End tour** / **×** to dismiss. Press **Escape** to close the tour. Nothing is narrated aloud, and the robot does not autoplay or take over the page.
+
+The current tour includes **Home → About → Experience → Projects → Contact**. On narrow screens the avatar stays in a compact safe position; visitors with the `prefers-reduced-motion` setting receive less movement.
+
+Implementation files:
+- `client/src/components/PortfolioGuide.jsx` — interactive tour component and movement behavior
+- `client/src/components/PortfolioGuide.css` — robot illustration, animation, launcher and responsive styles
+- `client/src/components/portfolioTour.js` — visitor-facing stop labels and descriptions
+- `server/portfolioTour.test.js` — tour-stop and sequence tests
+
+This is a **client-side guide**, not an AI chatbot. No external animation package, paid API, new database table, or visitor account is required.
+
+## 🧭 Project Discovery
+
+Project cards show short, plain-language previews; the full descriptions and screenshot galleries appear on project detail pages. The category buttons use **purpose-aware keyword matching** from titles and summaries, with technologies as supporting context. The CMS does not require manual category assignments.
+
+The Kasa screenshots are committed under `client/public/kasa/` and its normal editable project record is managed through the authenticated CMS.
 
 ---
 
@@ -57,7 +87,7 @@ A high-performance, full-stack developer portfolio featuring a custom-built Cont
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/your-username/your-repo.git
+git clone https://github.com/fosterb1/Developer_Portfolio.git
 cd Developer_Portfolio
 npm run install:all
 ```
@@ -97,11 +127,17 @@ npm run seed
 
 ### 4. Run Development Servers
 
-From the root directory:
+Start the API and Vite frontend in separate terminals from the repository root:
 
 ```bash
-npm run dev
+npm run dev:server
 ```
+
+```bash
+npm run dev:client
+```
+
+The frontend normally opens at `http://localhost:5173` and the API at `http://localhost:4000`.
 
 ---
 
