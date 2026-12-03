@@ -3,7 +3,8 @@ import Hero from '../components/Hero';
 import About from '../components/About';
 import Experience from '../components/Experience';
 import Contact from '../components/Contact';
-import ProjectCard from '../components/ProjectCard';
+import ProjectExplorer from '../components/ProjectExplorer';
+import WorkStory from '../components/WorkStory';
 import { request } from '../services/api';
 
 const Home = () => {
@@ -30,14 +31,15 @@ const Home = () => {
   return (
     <>
       <Hero />
+      <WorkStory />
       <About />
       <Experience />
       
       <section id="projects" className="projects-section">
         <div className="container">
           <div className="section-header">
-            <p className="section-subtitle">Browse My Recent</p>
-            <h2 className="section-title">Projects</h2>
+            <p className="section-subtitle">Built to be explored</p>
+            <h2 className="section-title">The work behind the ideas</h2>
             <div className="title-underline"></div>
           </div>
           
@@ -50,17 +52,7 @@ const Home = () => {
               <p className="text-red-500" role="alert">{error}</p>
             </div>
           ) : (
-            <div className="projects-grid">
-              {projects.length > 0 ? (
-                projects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))
-              ) : (
-                <div className="text-center" style={{ gridColumn: '1 / -1' }}>
-                  <p>No projects published yet.</p>
-                </div>
-              )}
-            </div>
+            <ProjectExplorer projects={projects} />
           )}
         </div>
       </section>
